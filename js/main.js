@@ -215,6 +215,22 @@
     if ("ResizeObserver" in window) new ResizeObserver(medirHero).observe(heroTexto);
   }
 
+  /* ---------- WhatsApp flutuante: aparece ao rolar ----------
+     fica escondido enquanto os botões do hero estão na tela (ou abaixo dela)
+     e aparece quando eles passam por cima, ao rolar a página */
+  var flutuante = document.querySelector(".whats-flutuante");
+  var heroAcoes = document.querySelector(".hero__acoes");
+  if (flutuante) {
+    if ("IntersectionObserver" in window && heroAcoes) {
+      new IntersectionObserver(function (es) {
+        var e = es[es.length - 1];
+        flutuante.classList.toggle("mostrar", !e.isIntersecting && e.boundingClientRect.top < 0);
+      }).observe(heroAcoes);
+    } else {
+      flutuante.classList.add("mostrar");
+    }
+  }
+
   var ano = document.querySelector(".js-ano");
   if (ano) ano.textContent = new Date().getFullYear();
 })();

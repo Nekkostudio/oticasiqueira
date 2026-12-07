@@ -445,6 +445,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .whats-flutuante svg { width: 31px; height: 31px; }
 .whats-flutuante:hover { transform: scale(1.07); }
+/* com JS: escondido no topo e aparece ao rolar, quando os botões do hero saem da tela (main.js) */
+.js .whats-flutuante {
+  opacity: 0; visibility: hidden; transform: translateY(18px) scale(.85);
+  transition: opacity .4s var(--ease), transform .4s var(--ease), visibility .4s;
+}
+.js .whats-flutuante.mostrar { opacity: 1; visibility: visible; transform: none; }
+.js .whats-flutuante.mostrar:hover { transform: scale(1.07); }
 
 /* Revelar ao rolar */
 .js .revela { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }

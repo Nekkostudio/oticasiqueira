@@ -198,6 +198,23 @@
     alvos.forEach(function (a) { a.classList.add("visivel"); });
   }
 
+  /* ---------- Hero no celular: o primeiro botão cabe na primeira tela ----------
+     mede do topo do texto até o pé do primeiro botão (offsetTop ignora a animação)
+     e o CSS encolhe a foto o quanto precisar */
+  var heroTexto = document.querySelector(".hero__conteudo");
+  var botao1 = document.querySelector(".hero__acoes .botao");
+  if (heroTexto && botao1) {
+    var medirHero = function () {
+      // soma os offsetTop até o bloco do texto (a animação de entrada muda o offsetParent no meio do caminho)
+      var y = botao1.offsetHeight, el = botao1;
+      while (el && el !== heroTexto) { y += el.offsetTop; el = el.offsetParent; }
+      if (el) document.documentElement.style.setProperty("--hero-ate-botao", (y + 16) + "px");
+    };
+    medirHero();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirHero);
+    if ("ResizeObserver" in window) new ResizeObserver(medirHero).observe(heroTexto);
+  }
+
   var ano = document.querySelector(".js-ano");
   if (ano) ano.textContent = new Date().getFullYear();
 })();

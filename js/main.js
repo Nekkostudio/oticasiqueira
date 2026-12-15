@@ -149,6 +149,73 @@
     render();
   });
 
+  /* ---------- Guia de medidas das alianças ----------
+     Regra do aro brasileiro: contorno interno em mm menos 40.
+     Aro 16 = 56 mm de contorno = 17,8 mm de diâmetro. Conferir com a aneleira da loja. */
+  var guia = document.getElementById("medidas");
+  if (guia && typeof guia.showModal === "function") {
+    var ARO_MIN = 8, ARO_MAX = 35;
+    var MODOS = {
+      anel: { rotulo: "Diâmetro interno", exemplo: "17,8", aro: function (mm) { return mm * Math.PI - 40; } },
+      dedo: { rotulo: "Volta do dedo", exemplo: "56", aro: function (mm) { return mm - 40; } }
+    };
+    var gForm = guia.querySelector("form");
+    var gCampo = document.getElementById("medidas-valor");
+    var gRotulo = guia.querySelector(".medidas__campo label");
+    var gAro = guia.querySelector(".medidas__aro");
+    var gAviso = guia.querySelector(".medidas__aviso");
+    var gTabela = guia.querySelector(".medidas__tabela");
+    var gEnviar = guia.querySelector(".medidas__enviar");
+    var gLinhas = {};
+
+    for (var n = ARO_MIN; n <= ARO_MAX; n++) {
+      var tr = el("tr", "", "<td>" + n + "</td><td>" + ((n + 40) / Math.PI).toFixed(1).replace(".", ",") + " mm</td><td>" + (n + 40) + " mm</td>");
+      gLinhas[n] = tr;
+      guia.querySelector("tbody").appendChild(tr);
+    }
+
+    var calcular = function () {
+      var modo = MODOS[gForm.elements.modo.value];
+      var txt = gCampo.value.trim().replace(",", ".");
+      var mm = /^\d+(\.\d*)?$/.test(txt) ? parseFloat(txt) : NaN;
+      if (mm < 10) mm *= 10; // digitou em centímetros (1,8 ou 5,6)
+      var aro = Math.round(modo.aro(mm));
+      var ok = aro >= ARO_MIN && aro <= ARO_MAX;
+
+      Object.keys(gLinhas).forEach(function (k) { gLinhas[k].classList.toggle("atual", ok && +k === aro); });
+      gAro.hidden = !ok;
+      gAro.querySelector("strong").textContent = ok ? aro : "";
+      gAviso.textContent = ok ? "É uma estimativa. Repita no fim do dia."
+        : txt === "" ? "Digite a medida para ver o número."
+        : "Confira a medida: " + (modo === MODOS.anel ? "o diâmetro de um anel fica entre 15 e 24 mm." : "a volta do dedo fica entre 48 e 75 mm.");
+      gEnviar.querySelector("span").textContent = ok ? "Enviar aro " + aro + " no WhatsApp" : "Pedir ajuda no WhatsApp";
+      gEnviar.href = linkWhats(ok
+        ? "Olá! Medi pelo site e o meu aro deu *" + aro + "*. Quero ver alianças nesse tamanho."
+        : "Olá! Vim pelo site e quero ajuda para descobrir o tamanho da minha aliança.");
+      // no computador a tabela rola sozinha até a linha
+      if (ok) gTabela.scrollTop = gLinhas[aro].offsetTop - gTabela.clientHeight / 2;
+    };
+
+    var trocarModo = function () {
+      var v = gForm.elements.modo.value;
+      guia.querySelectorAll(".medidas__passo").forEach(function (p) { p.hidden = p.getAttribute("data-modo") !== v; });
+      gRotulo.textContent = MODOS[v].rotulo;
+      gCampo.placeholder = "ex. " + MODOS[v].exemplo;
+      gCampo.value = "";
+      calcular();
+    };
+
+    gForm.addEventListener("submit", function (e) { e.preventDefault(); gCampo.blur(); });
+    gForm.elements.modo.forEach(function (r) { r.addEventListener("change", trocarModo); });
+    gCampo.addEventListener("input", calcular);
+    guia.querySelector(".medidas__fechar").addEventListener("click", function () { guia.close(); });
+    guia.addEventListener("click", function (e) { if (e.target === guia) guia.close(); }); // clique fora
+    document.querySelectorAll("[data-medidas]").forEach(function (b) {
+      b.addEventListener("click", function () { guia.showModal(); calcular(); });
+    });
+    trocarModo();
+  }
+
   /* ---------- Menu do celular ---------- */
   var abrir = document.querySelector(".topo__abrir");
   var menu = document.getElementById("menu");
